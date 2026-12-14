@@ -1,0 +1,33 @@
+const {test,after}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {Readable}=require('node:stream');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'advan-test-'));
+process.env.ADVAN_DATA_DIR=temp;
+const server=require('./server');
+function request(url,method='GET',data,cookie,origin){return new Promise(resolve=>{const req=Readable.from(data?[JSON.stringify(data)]:[]);Object.assign(req,{url,method,headers:{host:'localhost:3000',...(cookie?{cookie}:{}),...(origin?{origin}:{})},socket:{remoteAddress:'127.0.0.1'}});const headers={};const res={status:200,setHeader(k,v){headers[k]=v;},writeHead(status,h){this.status=status;Object.assign(headers,h);},end(raw){resolve({status:this.status,headers,data:JSON.parse(raw)});}};server.emit('request',req,res);});}
+after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+test('catálogo, autenticación, edición, validación y cierre de sesión',async()=>{
+ const initial=await request('/api/store');assert.equal(initial.status,200);assert.equal(initial.data.products.length,10);
+ assert.equal((await request('/api/store','PUT',initial.data)).status,401);
+ assert.equal((await request('/api/images','POST',{data:'invalid'})).status,401);
+ assert.equal((await request('/api/auth')).data.setupRequired,true);
+ assert.equal((await request('/api/login','POST',{username:'a',password:'short'})).status,400);
+ const login=await request('/api/login','POST',{username:'administrador',password:'test-password-2026'});assert.equal(login.status,200);const cookie=login.headers['Set-Cookie'].split(';')[0];
+ assert.equal((await request('/api/auth','GET',null,cookie)).data.authenticated,true);
+ assert.equal((await request('/api/images','POST',{data:'invalid'},cookie)).status,400);
+ assert.equal((await request('/api/images','POST',{data:'data:image/png;base64,aGVsbG8='},cookie)).status,400);
+ assert.equal((await request('/api/images','POST',{data:'invalid'},cookie,'https://otro-sitio.test')).status,403);
+ assert.equal((await request('/api/login','POST',{username:'administrador',password:'incorrecta'})).status,401);
+ const next=structuredClone(initial.data);next.settings.whatsapp='5491112345678';next.products[0].price=12345;
+ assert.equal((await request('/api/store','PUT',next,cookie,'https://otro-sitio.test')).status,403);
+ assert.equal((await request('/api/store','PUT',next,cookie)).status,200);
+ assert.equal((await request('/api/store')).data.products[0].price,12345);
+ assert.equal(JSON.parse(fs.readFileSync(path.join(temp,'store.json'))).settings.whatsapp,'5491112345678');
+ const invalid=structuredClone(next);invalid.products[0].stock=-1;assert.equal((await request('/api/store','PUT',invalid,cookie)).status,400);
+ await request('/api/logout','POST',null,cookie);assert.equal((await request('/api/auth','GET',null,cookie)).data.authenticated,false);
+ assert.equal((await request('/api/store','PUT',next,cookie)).status,401);
+ const storedAuth=JSON.parse(fs.readFileSync(path.join(temp,'auth.json')));assert.equal(storedAuth.password,undefined);assert.equal(storedAuth.hash.length,128);
+});

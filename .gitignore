@@ -1,0 +1,11 @@
+data/
+.env
+node_modules/
+public/uploads/
+backups/
+.firebase/
+firebase-debug.log*
+*-debug.log
+*.local
+*-service-account*.json
+service-account*.json
