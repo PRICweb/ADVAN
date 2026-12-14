@@ -2,7 +2,7 @@
 
 Tienda de pádel con Firebase Authentication, Cloud Firestore y Cloud Storage.
 
-- Web: https://advan-975bb.web.app
+- Web: https://pricweb.github.io/ADVAN/
 - Código: https://github.com/PRICweb/ADVAN
 - Proyecto: advan-975bb. Firestore: nam5. Storage: US-EAST1.
 
@@ -19,12 +19,12 @@ Requiere Node.js 22 o superior. No necesita instalar dependencias para iniciar e
 ```powershell
 npm start
 npm test
-firebase deploy --project advan-975bb
+firebase deploy --only firestore:rules,storage --project advan-975bb
 ```
 
 El navegador local y la web publicada usan los mismos servicios Firebase. El SDK se carga desde el CDN oficial. Los endpoints de server.js se conservan para compatibilidad y pruebas del prototipo; la web activa usa firebase-client.js.
 
-GitHub Actions ejecuta las pruebas en cada push o pull request. El despliegue a Firebase se realiza desde una sesión autorizada con el comando anterior; no se almacenan credenciales de despliegue en GitHub.
+GitHub Actions ejecuta las pruebas y publica la carpeta public en GitHub Pages al subir a main. Firebase Hosting está desactivado. Firebase solo proporciona los servicios de catálogo, acceso y fotos; sus reglas se publican con el comando anterior. No se almacenan credenciales de Google Cloud en GitHub.
 
 ## Catálogo y fotos
 
@@ -32,7 +32,7 @@ El catálogo público se guarda en Firestore, documento store/main. La aplicaci�
 
 Cada producto admite hasta 8 fotos JPG, PNG o WebP, de hasta 5 MB cada una. La primera es la portada y se pueden reordenar. Para paletas se completan marca, modelo, precio, forma, balance, peso, materiales, nivel, potencia, control y tipo de jugador. Para zapatillas se configuran nivel, superficie, ajuste y talles. El recomendador solo usa atributos cargados y muestra resultados con el filtro «Ideal para vos».
 
-El inicio prioriza destacados y ventas confirmadas, cargadas manualmente. Las categorías se recorren con flechas o deslizando. La búsqueda superior consulta todas las categorías. El carrito y la apariencia claro/oscuro/sistema se conservan en el navegador.
+El inicio prioriza destacados y ventas confirmadas, cargadas manualmente. Las categorías se recorren con flechas o deslizando. La búsqueda superior consulta todas las categorías. El carrito y el tema claro se conservan en el navegador.
 
 La compra prepara un mensaje para WhatsApp. No procesa cobros, no registra un pedido confirmado y no descuenta stock automáticamente; la venta se confirma con el negocio.
 

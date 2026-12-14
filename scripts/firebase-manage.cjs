@@ -33,5 +33,20 @@ async function main(){
  if(action==='status'){
   for(const [name,url]of [['Auth',`https://identitytoolkit.googleapis.com/admin/v2/projects/${project}/config`],['Storage',`https://firebasestorage.googleapis.com/v1alpha/projects/${project}/defaultBucket`],['Firestore',`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)`]]){const r=await request(url,'GET',null,[404]);console.log(name,r.status);}
  }
+ if(action==='pages-domain'){
+  const url=`https://identitytoolkit.googleapis.com/admin/v2/projects/${project}/config`;
+  const current=await request(url);const authorizedDomains=[...new Set([...(current.data.authorizedDomains||[]),'pricweb.github.io'])];
+  await request(url+'?updateMask=authorizedDomains','PATCH',{authorizedDomains});
+  console.log('GitHub Pages domain authorized for Firebase Authentication.');
+ }
+ if(action==='password'){
+  let input='';for await(const chunk of process.stdin)input+=chunk;
+  const {email,password}=JSON.parse(input);if(!email||!password||password.length<6)throw Error('Email and a password of at least 6 characters are required.');
+  const base=`https://identitytoolkit.googleapis.com/v1/projects/${project}/accounts`;
+  const lookup=await request(base+':lookup','POST',{email:[email]});let user=lookup.data.users?.[0];
+  if(!user?.localId)throw Error('ACCOUNT_NOT_FOUND: account creation and administrator permissions require separate approval.');
+  await request(base+':update','POST',{localId:user.localId,password});
+  console.log('Password configured for the existing account; permissions unchanged.');
+ }
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
