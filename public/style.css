@@ -195,3 +195,10 @@ dialog.image-viewer::backdrop{background:#15201870;backdrop-filter:blur(2px)}
 #viewer-close{font-size:12px;line-height:1.4;white-space:nowrap;padding:9px 12px}
 .viewer-toolbar{flex-shrink:0;padding:13px 18px;gap:14px}.viewer-bottom{padding:10px 18px}
 @media(max-width:700px){dialog.image-viewer{width:92vw;max-width:92vw;height:85dvh;max-height:85dvh;border-radius:13px}.viewer-toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 12px}#viewer-close{grid-row:1;grid-column:1;justify-self:start}#viewer-counter{grid-row:1;grid-column:2;justify-self:end}.viewer-zoom{grid-row:2;grid-column:1/-1;justify-content:center}.viewer-bottom{padding:9px 12px}.viewer-bottom span{font-size:8px}#viewer-media{inset:8px}}
+/* Filtros de talle y división. */
+.collection-toolbar:has(.variant-filter){grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.collection-toolbar:has(.variant-filter)>.filter-search{grid-column:span 2}
+.collection-toolbar:has(.variant-filter)>.primary{grid-column:auto}
+.collection-toolbar:has(.variant-filter)>.trash-button{grid-column:auto}
+.variant-summary{font-size:12px;line-height:1.8;color:#555;margin:6px 0 14px}.product-variants .hint{margin-bottom:0}
+@media(max-width:850px){.collection-toolbar:has(.variant-filter){grid-template-columns:repeat(2,minmax(0,1fr))}.collection-toolbar:has(.variant-filter)>.filter-search{grid-column:1/-1}}
