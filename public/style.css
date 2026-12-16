@@ -184,3 +184,14 @@ dialog.image-viewer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:1
 #viewer-media>svg{padding:15px}
 .viewer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 25px;border-top:1px solid #ddd;background:#fff;font-size:10px;color:#666;z-index:2}
 @media(max-width:700px){.viewer-toolbar{padding:12px;gap:10px}.viewer-zoom{gap:6px}.image-viewer button{padding:8px 11px}.viewer-zoom [data-zoom=reset]{font-size:10px;padding:10px 8px}.viewer-bottom{padding:10px 12px;gap:12px}.viewer-bottom span{text-align:center;font-size:9px}.product-card .price{font-size:19px}.product-detail .price{font-size:29px}}
+/* La foto completa se ajusta al espacio del modal sin usar su tamaño natural. */
+dialog.image-viewer{inset:0;margin:auto;width:min(1040px,92vw);height:min(800px,88dvh);max-width:92vw;max-height:88dvh;border:1px solid #dedede;border-radius:16px;box-shadow:0 24px 90px #0004;box-sizing:border-box}
+dialog.image-viewer::backdrop{background:#15201870;backdrop-filter:blur(2px)}
+.image-viewer[open]{grid-template-rows:auto minmax(0,1fr) auto}
+.viewer-stage{min-width:0;min-height:0;position:relative;contain:layout size}
+#viewer-media{position:absolute;inset:12px;width:auto;height:auto;display:block;min-width:0;min-height:0}
+#viewer-media>.viewer-image{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;box-sizing:border-box}
+#viewer-media>svg{padding:8px}
+#viewer-close{font-size:12px;line-height:1.4;white-space:nowrap;padding:9px 12px}
+.viewer-toolbar{flex-shrink:0;padding:13px 18px;gap:14px}.viewer-bottom{padding:10px 18px}
+@media(max-width:700px){dialog.image-viewer{width:92vw;max-width:92vw;height:85dvh;max-height:85dvh;border-radius:13px}.viewer-toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 12px}#viewer-close{grid-row:1;grid-column:1;justify-self:start}#viewer-counter{grid-row:1;grid-column:2;justify-self:end}.viewer-zoom{grid-row:2;grid-column:1/-1;justify-content:center}.viewer-bottom{padding:9px 12px}.viewer-bottom span{font-size:8px}#viewer-media{inset:8px}}

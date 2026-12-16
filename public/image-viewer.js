@@ -1,6 +1,6 @@
 (()=>{
  const dialog=document.createElement('dialog');dialog.id='image-viewer';dialog.className='image-viewer';dialog.setAttribute('aria-label','Imagen ampliada del producto');
- dialog.innerHTML='<div class="viewer-toolbar"><span id="viewer-counter"></span><div class="viewer-zoom"><button type="button" data-zoom="out" aria-label="Reducir zoom">−</button><output id="viewer-scale" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="reset" aria-label="Restablecer zoom">Restablecer</button></div><button type="button" id="viewer-close" aria-label="Cerrar imagen ampliada">✕</button></div><div id="viewer-stage" class="viewer-stage" tabindex="0" aria-label="Imagen: usá más y menos para zoom; arrastrá para mover"><div id="viewer-media"></div></div><div class="viewer-bottom"><button type="button" data-viewer-direction="-1" aria-label="Foto anterior">←</button><span>Rueda o dos dedos para ampliar · Arrastrá para mover · Esc para cerrar</span><button type="button" data-viewer-direction="1" aria-label="Foto siguiente">→</button></div>';
+ dialog.innerHTML='<div class="viewer-toolbar"><span id="viewer-counter"></span><div class="viewer-zoom"><button type="button" data-zoom="out" aria-label="Reducir zoom">−</button><output id="viewer-scale" aria-live="polite">100%</output><button type="button" data-zoom="in" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="reset" aria-label="Restablecer zoom">Restablecer</button></div><button type="button" id="viewer-close" aria-label="Volver al detalle del producto">← Volver atrás</button></div><div id="viewer-stage" class="viewer-stage" tabindex="0" aria-label="Imagen: usá más y menos para zoom; arrastrá para mover"><div id="viewer-media"></div></div><div class="viewer-bottom"><button type="button" data-viewer-direction="-1" aria-label="Foto anterior">←</button><span>Rueda o dos dedos para ampliar · Arrastrá para mover · Esc para cerrar</span><button type="button" data-viewer-direction="1" aria-label="Foto siguiente">→</button></div>';
  document.body.append(dialog);
  const stage=dialog.querySelector('#viewer-stage'),media=dialog.querySelector('#viewer-media'),pointers=new Map();
  let scale=1,x=0,y=0,gesture=null,origin=null;
@@ -34,6 +34,7 @@
  document.addEventListener('click',e=>{if(e.target.closest('[data-expand-image]'))open();});
  document.addEventListener('keydown',e=>{if(e.target.matches('[data-expand-image]')&&['Enter',' '].includes(e.key)){e.preventDefault();open();}});
  dialog.addEventListener('click',e=>{
+  if(e.target===dialog){const bounds=dialog.getBoundingClientRect();if(e.clientX<bounds.left||e.clientX>bounds.right||e.clientY<bounds.top||e.clientY>bounds.bottom)dialog.close();return;}
   const button=e.target.closest('button');if(!button)return;
   if(button.id==='viewer-close')dialog.close();
   if(button.dataset.zoom==='in')zoom(scale+.25);
