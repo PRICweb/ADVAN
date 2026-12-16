@@ -4,23 +4,28 @@
  function featuredOrder(a,b){return Number(!!b.featured)-Number(!!a.featured)||(b.salesCount||0)-(a.salesCount||0);}
  function featured(products){return [...products].sort(featuredOrder);}
  function rank(products,categories,answers){
+  const fields=answers.type==='shoes'?['level','brand','model','surface','fit','size','budget']:['level','brand','model','shape','balance','weight','materials','style','playerType','budget'];
+  const active=fields.filter(key=>answers[key]!==undefined&&String(answers[key]).trim()!==''&&answers[key]!=='any'&&(key!=='budget'||Number(answers.budget)>0));
+  const names={level:'Nivel',brand:'Marca',model:'Modelo',shape:'Forma',balance:'Balance',weight:'Peso',materials:'Materiales',style:'Potencia y control',playerType:'Tipo de jugador',budget:'Presupuesto',surface:'Superficie',fit:'Ajuste',size:'Talle'};
   return products.flatMap(p=>{
    const r=p.recommendation||{},category=categories.find(c=>c.id===p.category);
-   if(r.type!==answers.type||categoryType(category)!==answers.type||p.stock<1||!Object.values(r).some((v)=>Array.isArray(v)?v.length:!!v&&v!==r.type))return [];
-   if(answers.budget&&p.price>Number(answers.budget))return [];
-   if(answers.type==='shoes'&&answers.size&&!(r.sizes||[]).includes(answers.size))return [];
-   let score=0;const reasons=[];
-   if(answers.level&&(r.levels||[]).some(v=>v===answers.level||v==='all')){score+=3;reasons.push('Apta para tu nivel de juego');}
-   if(answers.brand&&answers.brand!=='any'&&p.brand.toLowerCase()===answers.brand.toLowerCase()){score+=2;reasons.push('Tu marca preferida: '+p.brand);}
-   if(answers.model&&(p.model||p.name).toLowerCase().includes(answers.model.toLowerCase())){score+=4;reasons.push('Coincide con el modelo que buscás');}
+   if(r.type!==answers.type||categoryType(category)!==answers.type||p.stock<1||!Object.entries(r).some(([key,v])=>key!=='type'&&(Array.isArray(v)?v.length:v!==null&&v!==undefined&&v!=='')))return [];
+   // A different shoe size is not a wearable alternative. Other preferences are relaxed progressively.
+   if(answers.type==='shoes'&&active.includes('size')&&!(r.sizes||[]).includes(answers.size))return [];
    const weight=r.weightGrams?(r.weightGrams<360?'light':r.weightGrams<375?'medium':'heavy'):r.weight;
-   const fields=answers.type==='racket'?['shape','balance','weight','materials','playerType']:['surface','fit'];
-   for(const field of fields){const value=field==='weight'?weight:r[field];if(answers[field]&&answers[field]!=='any'&&(value===answers[field]||value==='all')){score+=2;reasons.push(field==='balance'&&value==='medium'?'Balance medio':labels[value]||value);}}
-   if(answers.style){let matched=r.style===answers.style;const power=Number(r.power),control=Number(r.control);if(power>0&&control>0){matched=answers.style==='control'?control>power:answers.style==='power'?power>control:Math.abs(power-control)<=1;}if(matched){score+=3;reasons.push(answers.style==='control'?'Prioriza control':answers.style==='power'?'Prioriza potencia':'Equilibra potencia y control');}}
-   if(!score)return [];
-   if(answers.budget)reasons.push('Dentro de tu presupuesto');
-   if(answers.size)reasons.push('Talle '+answers.size+' en el perfil del producto');
-   return [{product:p,score,reasons}];
+   const checks={
+    level:{match:(r.levels||[]).some(v=>v===answers.level||v==='all'),reason:'Apta para tu nivel de juego'},
+    brand:{match:String(p.brand||'').toLowerCase()===String(answers.brand||'').toLowerCase(),reason:'Tu marca preferida: '+(p.brand||'')},
+    model:{match:String(p.model||p.name).toLowerCase().includes(String(answers.model||'').toLowerCase()),reason:'Coincide con el modelo que buscás'},
+    budget:{match:p.price<=Number(answers.budget),reason:'Dentro de tu presupuesto'},
+    size:{match:(r.sizes||[]).includes(answers.size),reason:'Talle '+answers.size+' disponible'}
+   };
+   for(const key of ['shape','balance','weight','materials','playerType','surface','fit']){const value=key==='weight'?weight:r[key];checks[key]={match:!!value&&(value===answers[key]||value==='all'),reason:key==='balance'&&value==='medium'?'Balance medio':labels[value]||names[key]};}
+   let styleMatches=r.style===answers.style;const power=Number(r.power),control=Number(r.control);
+   if(power>0&&control>0)styleMatches=answers.style==='control'?control>power:answers.style==='power'?power>control:Math.abs(power-control)<=1;
+   checks.style={match:styleMatches,reason:answers.style==='control'?'Prioriza control':answers.style==='power'?'Prioriza potencia':'Equilibra potencia y control'};
+   const matched=active.filter(key=>checks[key]?.match),missing=active.filter(key=>!checks[key]?.match).map(key=>names[key]);
+   return [{product:p,score:matched.length,matchedPreferences:matched.length,totalPreferences:active.length,reasons:matched.map(key=>checks[key].reason),missingPreferences:missing,overBudget:active.includes('budget')&&!checks.budget.match}];
   }).sort((a,b)=>b.score-a.score||a.product.price-b.product.price);
  }
  const api={rank,labels,featured,featuredOrder};if(typeof module!=='undefined')module.exports=api;else root.AdvanRecommendations=api;

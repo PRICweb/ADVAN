@@ -43,3 +43,9 @@ Respaldar Firestore y Storage para conservar los cambios posteriores a la migrac
 scripts/firebase-manage.cjs usa una sesión local de Google Cloud sin guardar tokens. El comando admin exige como argumento el email expresamente aprobado. No asignar permisos a otras cuentas sin autorización.
 
 Las ubicaciones y la facturación existente se autorizaron durante la configuración. El uso puede generar cargos según las tarifas de Firebase.
+
+## Coincidencias y fotos ampliadas
+
+El quiz cuenta cada preferencia por igual: primero se muestran todas las coincidencias y después las alternativas con una menos, hasta las de menor afinidad. El presupuesto se considera una preferencia y los productos que lo superan se identifican; las zapatillas deben tener el talle solicitado. Los atributos vacíos no cuentan como coincidencia. Se puede cambiar manualmente el orden de los resultados.
+
+La barra superior de la tienda permanece visible al desplazarse en todas sus vistas. En administración sigue oculta. Los precios se destacan sin mostrar cantidades de stock. Desde el detalle, presionar la foto abre un visor de pantalla completa con zoom de 100% a 500%, rueda, gesto de dos dedos, arrastre, navegación entre fotos y cierre con Escape.
