@@ -1,4 +1,4 @@
-const VERSION='advan-perf-v1',STATIC=VERSION+'-static',IMAGES=VERSION+'-images';
+const VERSION='advan-perf-v2',STATIC=VERSION+'-static',IMAGES=VERSION+'-images';
 const shell=['./','./index.html','./style.css','./firebase-bridge.js','./storefront-core.js','./catalog-filters.js','./recommendations.js','./performance.js','./storefront-ui.js','./app.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(STATIC).then(cache=>cache.addAll(shell))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('advan-')&&!k.startsWith(VERSION)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

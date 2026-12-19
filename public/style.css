@@ -52,7 +52,8 @@ header{display:grid;grid-template-columns:auto minmax(220px,620px) auto;gap:40px
 .menu-button span{height:1px;width:26px;background:#111;display:block}
 .header-search{display:flex;align-items:center;width:100%;border:1px solid #111;padding:0 15px;gap:10px;height:44px}
 .header-search svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:1.4;flex-shrink:0}
-.header-search input{border:0;padding:10px 0;background:white;min-width:0;font-size:12px}
+.header-search input{border:0;padding:10px 0;background:white;min-width:0;font-size:12px;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+.header-search:focus-within{box-shadow:0 0 0 1px #111}
 .header-search button{font-size:10px}
 .category-menu{position:fixed;margin:0 auto 0 0;width:min(360px,88vw);height:100dvh;max-height:100dvh;padding:30px;border-right:1px solid #111}
 .category-menu nav{position:static;display:flex;flex-direction:column;gap:0;padding:0;border:0;width:100%;font-size:15px}
