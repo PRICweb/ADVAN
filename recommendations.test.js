@@ -8,7 +8,7 @@ const products=[
  {id:'power',category:'r',price:200,stock:2,recommendation:{type:'racket',levels:['advanced'],style:'power',weight:'heavy'}},
  {id:'sold',category:'r',price:50,stock:0,recommendation:{type:'racket',levels:['all'],style:'control'}},
  {id:'unknown',category:'r',price:50,stock:2},
- {id:'shoe',category:'s',price:150,stock:2,recommendation:{type:'shoes',levels:['all'],surface:'clay',fit:'wide',sizes:['40','41']}},
+ {id:'shoe',sizeSystem:'AR',category:'s',price:150,stock:2,recommendation:{type:'shoes',levels:['all'],surface:'clay',fit:'wide',sizes:['40','41']}},
  {id:'disabled',category:'off',price:50,stock:2,recommendation:{type:'racket',levels:['all'],style:'control'}}
 ];
 test('ordena por cantidad de preferencias e incluye alternativas fuera del presupuesto al final',()=>{

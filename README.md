@@ -52,3 +52,13 @@ La barra superior de la tienda permanece visible al desplazarse en todas sus vis
 ## Talles y división
 
 Las categorías permiten habilitar filtros por talle y por masculino, femenino y unisex desde su edición en administración. Calzado e indumentaria los muestran por defecto; paletas muestra división. Los datos se completan en la ficha de cada producto, sin deducirlos del nombre. Los productos unisex aparecen también al filtrar masculino o femenino. Los talles existentes del recomendador se conservan; los nuevos talles se usan tanto para filtros como para recomendaciones. Se admiten talles numéricos, medios talles con punto y talles de indumentaria como S, M y L.
+
+Para zapatillas se cargan equivalencias por modelo, una línea `AR | US | CM` por talle disponible, indicando US hombre o mujer. CM es opcional. El catálogo anterior tiene talles mezclados: se conservan sin conversión automática y se consultan como «Talles anteriores (sin revisar)» hasta que el administrador complete los pares. La ficha y el carrito muestran AR y US juntos para los modelos revisados. El carrito agrupa por producto y talle, permite sumar/restar unidades y comprueba disponibilidad, variantes y precios antes de preparar WhatsApp.
+
+## Disponibilidad, ofertas y navegación
+
+Administración incluye búsqueda por nombre, modelo, marca y categoría. «Marcar agotado» mantiene el producto visible con foto gris y bloquea su compra; «Habilitar» lo vuelve a ofrecer. No se muestran cantidades de inventario.
+
+Cada producto admite una oferta con precio inferior al habitual y finalización en hora argentina. «Ofertas» aparece primero mientras exista una oferta vigente. Al vencer, el precio habitual se restablece y el producto deja esa sección. Los filtros, el recomendador y el carrito usan el mismo precio vigente.
+
+La barra de categorías aparece debajo del banner y se acopla bajo el menú fijo al desplazarse. Al volver arriba recupera su lugar. En las vistas de categoría y búsqueda permanece debajo del menú; administración conserva su vista sin esas barras.

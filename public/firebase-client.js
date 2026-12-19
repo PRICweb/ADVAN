@@ -14,6 +14,7 @@ function translate(error){
 }
 async function isAdmin(){if(!auth.currentUser)return false;return (await auth.currentUser.getIdTokenResult()).claims.admin===true;}
 function validateStore(next){
+ for(const p of next.products||[])window.AdvanStore.validateProduct(p);
  if(!Array.isArray(next.products)||!Array.isArray(next.categories)||!next.settings||!Array.isArray(next.settings.payments)||!next.settings.payments.length)throw Error('Revisá el catálogo y los medios de pago.');
  if(next.settings.whatsapp&&!/^\d{8,15}$/.test(next.settings.whatsapp))throw Error('Ingresá WhatsApp con código de país y solo números.');
  if(next.products.some(p=>!p.name||!Number.isFinite(p.price)||p.price<0||!Number.isInteger(p.stock)||p.stock<0||!next.categories.some(c=>c.id===p.category)))throw Error('Revisá nombre, precio, stock y categoría.');

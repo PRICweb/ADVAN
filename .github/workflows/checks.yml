@@ -11,4 +11,4 @@ jobs:
      with:
       node-version: 24
    - run: npm test
-   - run: node --check public/app.js && node --check public/image-viewer.js
+   - run: node --check public/app.js && node --check public/image-viewer.js && node --check public/storefront-core.js && node --check public/storefront-ui.js
