@@ -22,7 +22,7 @@ npm test
 firebase deploy --only firestore:rules,storage --project advan-975bb
 ```
 
-El navegador local y la web publicada usan los mismos servicios Firebase. El SDK se carga desde el CDN oficial. Los endpoints de server.js se conservan para compatibilidad y pruebas del prototipo; la web activa usa firebase-client.js.
+El navegador local y la web publicada usan los mismos servicios Firebase. Los visitantes consultan el catálogo público mediante REST; Auth se importa al abrir el acceso y las herramientas de administración se descargan después de verificar la sesión. Firestore para escritura y Storage se importan cuando se necesitan. Los endpoints de server.js se conservan para compatibilidad y pruebas del prototipo.
 
 GitHub Actions ejecuta las pruebas y publica la carpeta public en GitHub Pages al subir a main. Firebase Hosting está desactivado. Firebase solo proporciona los servicios de catálogo, acceso y fotos; sus reglas se publican con el comando anterior. No se almacenan credenciales de Google Cloud en GitHub.
 
@@ -66,3 +66,15 @@ Administración incluye búsqueda por nombre, modelo, marca y categoría. «Marc
 Cada producto admite una oferta con precio inferior al habitual y finalización en hora argentina. «Ofertas» aparece primero mientras exista una oferta vigente. Al vencer, el precio habitual se restablece y el producto deja esa sección. Los filtros, el recomendador y el carrito usan el mismo precio vigente.
 
 La barra de categorías aparece debajo del banner y se acopla bajo el menú fijo al desplazarse. Al volver arriba recupera su lugar. En las vistas de categoría y búsqueda permanece debajo del menú; administración conserva su vista sin esas barras.
+
+## Rendimiento y conservación de imágenes
+
+El inicio crea cuatro tarjetas por categoría y agrega cuatro al acercarse al final del carrusel. Las categorías, búsquedas y resultados del quiz muestran 24 productos inicialmente y agregan 20 con «Cargar más». El conteo conserva el total filtrado; las imágenes fuera de la vista usan carga diferida. El documento actual de Firestore sigue conteniendo los metadatos del catálogo completo; la paginación limita tarjetas y fotos, sin cambiar el modelo de datos existente.
+
+Las sugerencias de búsqueda empiezan con dos caracteres, esperan 150 ms y muestran hasta cinco coincidencias más un enlace a todos los resultados. No consultan Firebase por cada tecla.
+
+El catálogo público se conserva un minuto en localStorage y queda disponible como respaldo sin conexión. Antes de preparar un pedido o editar desde administración se exige una lectura actualizada del servidor. El service worker guarda archivos públicos y hasta 120 imágenes accesibles; las fotos remotas aprovechan además su caché HTTP de un año. No guarda respuestas de Auth, formularios ni operaciones de base de datos. Los recursos de administración y zoom se descargan al usarlos. Para una publicación que cambie la estructura de la aplicación, actualizar `VERSION` en `public/sw.js`.
+
+`scripts/optimize-images.cjs` crea WebP de hasta 480 px (tarjetas, calidad 84) y 1600 px (detalle, calidad 90), sin recortar ni ampliar. Si la copia resulta más pesada, conserva el original para esa vista. El zoom siempre usa el original. El manifiesto público compacto relaciona cada foto con sus copias. Los originales y sus URLs en el catálogo permanecen intactos; también se respaldan localmente con SHA-256 en `backups/image-originals/`. Las nuevas cargas desde administración conservan el original y generan derivados cuando el navegador lo permite.
+
+Para repetir la optimización: instalar la herramienta con `npm install --prefix data/image-tools sharp --no-audit --no-fund` y ejecutar `node scripts/optimize-images.cjs` con una sesión autorizada de gcloud. El proceso se puede reanudar, verifica las copias subidas y no contiene operaciones de borrado. Los informes y el progreso permanecen en `data/`, excluidos del repositorio.
